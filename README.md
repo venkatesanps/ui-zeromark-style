@@ -36,6 +36,7 @@ pages; expressive (the default) for operational dashboards; quiet for dense tool
 | `skills/zeromark-style/assets/tailwind.preset.js` | Tailwind v3 preset (v4 `@theme` snippet in the header) |
 | `skills/zeromark-style/assets/tokens.json` | All tokens as data, for Python, R, BI tools, CSS-in-JS |
 | `skills/zeromark-style/reference/stack-recipes.md` | Exact setup for HTML/templates, Bootstrap, Tailwind, shadcn, MUI, Ant Design, Chakra, Vuetify, Angular Material, Svelte, Streamlit, Dash, matplotlib, ggplot/Shiny, AG Grid, Power BI, Tableau, Looker Studio, Grafana |
+| `skills/zeromark-style/scripts/check-features.js` | **Feature gate**: fails if the page is missing any feature its mode promises; saves scroll frames and a contact sheet |
 | `skills/zeromark-style/scripts/snap.js` | Screenshots plus a QA report: WCAG contrast failures, horizontal overflow, console errors, font loading |
 | `agents/zeromark-restyler.md` | Subagent that runs the whole restyle in its own context. Run one per dashboard to restyle several in parallel |
 | `skills/ui-from-reference/` | Generic version: capture **any** reference site's design tokens and screenshots to build or define a new style |
@@ -131,6 +132,24 @@ Or call it directly: `/zeromark-style:zeromark-style <target>`.
 
 The skill detects the stack, snapshots the current UI, installs the tokens at the stack's own theme layer, maps
 each component (KPI tiles, tables, filters, charts, forms, states), and verifies with `snap.js`.
+
+### Making sure every dashboard gets the same features
+The skill ends with a **feature gate** that it must pass before reporting done:
+```bash
+node <skill>/scripts/check-features.js <url-or-file> --mode story|expressive|quiet --frames design-qa/frames
+```
+| Mode | What it checks (FAIL if missing) |
+|---|---|
+| all | zeromark tokens loaded, paper background, mono numbers and table headers, no horizontal scroll, no console errors (fonts = warning) |
+| expressive | effects script loaded, statement headline with a flame half, masthead field that draws and settles into page data, ≥ 2 numbered sections, count-ups |
+| story | fixed stage, ≥ 3 scenes (≥ 2 pinned), ≥ 3 different layouts, formations that change as you scroll, a scroll-driven counter that moves, rewind back to the first frame |
+
+It checks at 1280 and 390 px wide and exits 1 with a list of what's missing. `--frames` saves scroll frames plus a
+contact sheet for a quick visual review. You can also run it yourself on any page (yours or Claude's) to see
+whether a restyle really delivered the mode you asked for. It catches a palette-only "beige theme" passed off as expressive.
+
+For consistent results, also: name the mode in your request (story / expressive / quiet), say what the particles or
+masthead series should be, point at an example in `examples/` as the target, and put the defaults in your repo's `CLAUDE.md`.
 
 ### Screenshot QA needs Playwright
 ```bash

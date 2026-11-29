@@ -18,6 +18,7 @@ need ships next to this file:
 | `reference/style-guide.md` | **Read first.** The rules: palette roles, type, density, components, do and don't |
 | `reference/stack-recipes.md` | Exactly where the tokens go for each framework, component library and chart library |
 | `scripts/snap.js` | Screenshots plus QA: contrast failures, horizontal overflow, console errors, font loading |
+| `scripts/check-features.js` | **The gate.** Checks that every feature the chosen mode promises is present and working; exit 1 lists what's missing. `--frames` saves scroll frames and a contact sheet |
 
 Paths are relative to this skill's base directory (shown when the skill loads). Copy assets
 **into the target project** (e.g. `static/zeromark/`). Never link to this skill's folder from product code.
@@ -125,7 +126,17 @@ Use the mapping table in `reference/style-guide.md`. Rules that matter most:
 - Do not use zeromark's logo, name or copy. This is a visual style, not their brand.
 
 ### 7. Verify
-Run `snap.js` again to `design-qa/after` (both themes if relevant). Then:
+**Gate: the feature check must pass.** Run it with the mode you chose in step 4:
+```bash
+node <skill>/scripts/check-features.js <url-or-file> --mode story|expressive|quiet --frames design-qa/frames
+```
+It exits 1 and lists every missing feature (no stage, no statement headline, field not drawing data, layouts that
+don't change on scroll, no rewind, non-mono numbers, horizontal overflow, console errors, and so on). Fix each FAIL
+line and run it again until it exits 0. **Do not report the work as done while it fails**, and paste its final
+summary line into your report. WARN lines (for example fonts blocked by the network) are allowed, but say why each one remains.
+If Playwright can't be installed, say plainly that the gate could not run. Don't claim the features are present.
+
+Then run `snap.js` again to `design-qa/after` (both themes if relevant) and:
 - Compare before and after screenshots: every component should be restyled, nothing missing or broken.
 - **Story mode:** screenshot 12–15 scroll positions top to bottom at 1280×800 and 390×844, plus one after scrolling back
   to the top. Make a contact sheet and read it. Every scene needs a clear formation, and the rewind frame must match the first.
@@ -137,8 +148,8 @@ Run `snap.js` again to `design-qa/after` (both themes if relevant). Then:
 Fix and repeat. Usually that takes two rounds.
 
 ### 8. Report
-List the files changed, the theme entry point, components restyled, anything left unstyled (and why), and the
-before/after screenshot paths. Add `design-qa/` to `.gitignore` unless the user wants the screenshots kept.
+List the files changed, the theme entry point, the mode, components restyled, anything left unstyled (and why), the
+`check-features.js` result line (and any WARN lines with reasons), and the before/after screenshot and contact-sheet paths. Add `design-qa/` to `.gitignore` unless the user wants the screenshots kept.
 
 ## When the user wants a *new* page
 Build with `zeromark.css` components directly, using `reference/style-guide.md`. For a marketing-style page,

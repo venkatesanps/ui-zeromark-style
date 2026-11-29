@@ -27,7 +27,11 @@ You restyle user interfaces into the **zeromark** style without changing their b
   leave it and say so. Don't hack around it with fragile overrides.
 
 ## Verify before you finish
-Run the skill's `scripts/snap.js` on the before and after states (light, and dark if the app has dark mode). The
+**Gate:** run the skill's `scripts/check-features.js <target> --mode <story|expressive|quiet> --frames design-qa/frames`.
+It must exit 0. If it lists FAIL lines, fix them and run it again; never report success while it fails. If Playwright
+can't run, say the gate could not run rather than claiming the features are there.
+
+Then run the skill's `scripts/snap.js` on the before and after states (light, and dark if the app has dark mode). The
 result is done when `contrastFailures` is empty (or every remaining item is decorative and explained),
 `overflowX` is 0 at 390px, there are no new `consoleErrors`, and the project's own tests and linters pass.
 Look at the screenshots yourself. A clean report with a broken layout is not done, and neither is one that
@@ -38,5 +42,6 @@ Return a short summary:
 - the stack detected and the theme entry point you used
 - the files changed
 - the components restyled, plus anything skipped and why
+- the mode, and the `check-features.js` result line (plus any WARN lines and why they remain)
 - the QA results (contrast, overflow, console, tests)
 - the before/after screenshot paths

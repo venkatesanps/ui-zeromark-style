@@ -201,6 +201,7 @@
     }
 
     layout();
+    canvas.setAttribute('data-zm-field', o.stacks ? 'stacks' : o.columns ? 'columns' : o.cells ? 'cells' : 'none');
     if (reduce) progress = 1;
     if (o.trigger === 'scroll') { addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
     else raf = requestAnimationFrame(tick);
@@ -332,6 +333,8 @@
         var copy = s.clear === false ? null : (s.clear || (s.el && s.el.querySelector('.zm-scene-copy')));
         return Object.assign({}, s, { clearEl: copy });
       });
+      // expose the plan for tooling (scripts/check-features.js reads it)
+      document.documentElement.setAttribute('data-zm-layouts', scenes.map(function (s) { return s.layout || 'scatter'; }).join(' '));
     }
 
     function measure() {
